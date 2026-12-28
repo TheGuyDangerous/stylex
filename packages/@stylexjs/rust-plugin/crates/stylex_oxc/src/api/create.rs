@@ -290,12 +290,15 @@ impl<'c> Cx<'c> {
       let short = short_filename(self.opts.filename.as_deref().unwrap_or(""), self.opts);
       for p in &o.properties {
         if let ObjectPropertyKind::ObjectProperty(p) = p
-          && let Some(k) = debug_key(&p.key)
+          && let Some(k) = p.key.static_name()
         {
           let (line, col) = crate::code_frame::line_col(self.code, p.span.start as usize);
           let line = original_line(self.opts, line, col);
           if !short.is_empty() {
-            tags.entry(k).or_insert_with(|| format!("{short}:{line}"));
+            tags.insert(
+              crate::eval::str_of(k.as_js_str()),
+              format!("{short}:{line}"),
+            );
           }
         }
       }
@@ -669,18 +672,6 @@ pub(crate) fn flow_cast_follows(code: &str, end: u32) -> bool {
   };
   let ty = ty.trim_start();
   !(ty.starts_with("const") && !ident(&ty[5..]))
-}
-
-fn debug_key(key: &PropertyKey) -> Option<String> {
-  match key {
-    PropertyKey::Identifier(id) => Some(id.name.to_string()),
-    PropertyKey::StaticIdentifier(_)
-    | PropertyKey::StringLiteral(_)
-    | PropertyKey::NumericLiteral(_) => key
-      .static_name()
-      .map(|k| crate::eval::str_of(k.as_js_str())),
-    _ => None,
-  }
 }
 
 /// The file's line for a position in the compiled text, through `Opts::line_map` for a reprint.
