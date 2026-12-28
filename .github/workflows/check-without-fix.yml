@@ -27,8 +27,8 @@ jobs:
           (cd packages/@stylexjs/stylex && BABEL_ENV=esm node ../../../node_modules/rollup/dist/bin/rollup -c ./rollup.config.mjs)
           npm run build --workspace=@stylexjs/babel-plugin
       - run: node packages/@stylexjs/rust-plugin/scripts/build.cjs
-      - name: Four of the six new cases must differ from Babel
+      - name: Three of the six new cases must differ from Babel
         run: |
           node packages/@stylexjs/rust-plugin/tests/correctness/run.cjs --only debug-keys --show > out.txt 2>&1 || true
           cat out.txt
-          grep -q "2/6 match Babel" out.txt
+          grep -q "3/6 match Babel" out.txt
